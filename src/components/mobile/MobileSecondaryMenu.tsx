@@ -25,7 +25,7 @@ const ALL_SECONDARY_LINKS: NavItem[] = [
   { title: "Métricas", href: "/metrics", icon: BarChart2, requiredPermission: 'canViewMetrics' },
   { title: "Funil de conversão", href: "/funnel", icon: MousePointerClick, requiredPermission: 'canViewMetrics' },
   { title: "Sessões", href: "/sessions", icon: MonitorSmartphone, requiredPermission: 'canViewMetrics' },
-  { title: "Campanhas UTM", href: "/campaigns", icon: Megaphone, requiredPermission: 'canViewMetrics' },
+  { title: "Campanhas", href: "/campaigns", icon: Megaphone, requiredPermission: 'canViewMetrics' },
   { title: "Configurações", href: "/settings", icon: Settings, requiredPermission: 'canAccessSettings' },
   { title: "Segurança", href: "/security", icon: Shield, requiredPermission: 'canAccessSettings' },
 ];

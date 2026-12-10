@@ -123,6 +123,12 @@ service cloud.firestore {
         allow read, write: if isAdmin();
       }
       
+      // Campaigns (links rastreáveis /c/<slug>) — só o painel lê e escreve.
+      // O site não precisa ler: o slug vem no próprio link.
+      match /campaigns/{campaignId} {
+        allow read, write: if isAdmin();
+      }
+
       // Settings
       match /settings/{settingId} {
         allow read, write: if isAdmin();

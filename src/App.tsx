@@ -13,6 +13,7 @@ import { OrderDetails } from "./pages/OrderDetails";
 import { Products } from "./pages/Products";
 import { Offers } from "./pages/Offers";
 import { Funnel } from "./pages/Funnel";
+import { Campaigns } from "./pages/Campaigns";
 import { MercadoPago } from "./pages/MercadoPago";
 import { Settings } from "./pages/Settings";
 import { ShippingSettings } from "./pages/ShippingSettings";
@@ -106,6 +107,7 @@ export default function App() {
               <Route element={<RequireAdmin />}>
                 <Route path="metrics" element={<PlaceholderPage title="Métricas" />} />
                 <Route path="funnel" element={<Funnel />} />
+                <Route path="campaigns" element={<Campaigns />} />
                 <Route path="sessions" element={<PlaceholderPage title="Sessões" />} />
                 <Route path="mercadopago" element={<MercadoPago />} />
                 <Route path="settings" element={<Settings />} />

@@ -22,6 +22,20 @@ const corsHandler = cors({
   methods: ['POST', 'OPTIONS']
 });
 
+/**
+ * Etapas do funil gravadas como "flags" na sessão.
+ * Assim os relatórios (ex: Campanhas) calculam o funil lendo só as sessões,
+ * sem precisar ler todos os eventos.
+ */
+const SESSION_FUNNEL_FLAGS: Record<string, string> = {
+  campaign_link_open: 'openedCampaignLink',
+  cta_buy_click: 'clickedBuy',
+  add_to_cart: 'addedToCart',
+  checkout_started: 'startedCheckout',
+  pix_generated: 'generatedPix',
+  payment_confirmed: 'confirmedPayment',
+};
+
 export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
   corsHandler(req, res, async () => {
     if (req.method !== 'POST') {
@@ -132,11 +146,15 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
     const batch = db.batch();
     batch.set(eventRef, eventData);
 
+    const funnelFlag = SESSION_FUNNEL_FLAGS[eventName];
+    const flagUpdate: Record<string, any> = funnelFlag ? { [`funnel.${funnelFlag}`]: true } : {};
+
     if (sessionSnap.exists) {
       batch.update(sessionRef, {
         lastSeenAt: FieldValue.serverTimestamp(),
         lastPath: currentPath || null,
-        updatedAt: FieldValue.serverTimestamp()
+        updatedAt: FieldValue.serverTimestamp(),
+        ...flagUpdate
       });
       console.log(`[TRACK_ANALYTICS] Sessão atualizada: ${sessionId}`);
     } else {
@@ -163,9 +181,11 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
         timezone: timezone || null,
         language: language || null,
         location,
+        funnel: funnelFlag ? { [funnelFlag]: true } : {},
         updatedAt: FieldValue.serverTimestamp()
       };
-      batch.set(sessionRef, sessionData);
+      // merge: dois eventos simultâneos no início da sessão não apagam as flags um do outro
+      batch.set(sessionRef, sessionData, { merge: true });
       console.log(`[TRACK_ANALYTICS] Nova sessão criada: ${sessionId}`);
     }
 

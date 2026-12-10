@@ -256,3 +256,23 @@ export interface OrderAttribution {
   fbp?: string | null;
   userAgent?: string | null;
 }
+
+export type CampaignPlatform = 'meta' | 'google' | 'tiktok' | 'youtube' | 'whatsapp' | 'email' | 'outro';
+export type CampaignDestination = 'home' | 'produtos' | 'checkout';
+
+/** Campanha / link rastreável. O id do documento é o slug usado em /c/<slug>. */
+export interface Campaign {
+  id?: string;
+  projectId: string;
+  slug: string;
+  name: string;
+  platform: CampaignPlatform;
+  destination: CampaignDestination;
+  status: 'active' | 'paused' | 'archived';
+  /** Valor total investido informado manualmente (R$). */
+  spend?: number;
+  notes?: string;
+  createdAt?: any;
+  updatedAt?: any;
+  updatedBy?: string;
+}
