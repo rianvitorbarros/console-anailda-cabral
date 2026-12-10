@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Users, Truck, Tag, BarChart2, MousePointerClick, MonitorSmartphone, Megaphone, Settings, Shield, LogOut } from 'lucide-react';
+import { X, Users, Truck, Tag, BarChart2, MousePointerClick, MonitorSmartphone, Megaphone, FlaskConical, Settings, Shield, LogOut } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useAuth } from '../../context/AuthContext';
 import { usePermissions } from '../../hooks/usePermissions';
@@ -26,6 +26,7 @@ const ALL_SECONDARY_LINKS: NavItem[] = [
   { title: "Funil de conversão", href: "/funnel", icon: MousePointerClick, requiredPermission: 'canViewMetrics' },
   { title: "Sessões", href: "/sessions", icon: MonitorSmartphone, requiredPermission: 'canViewMetrics' },
   { title: "Campanhas", href: "/campaigns", icon: Megaphone, requiredPermission: 'canViewMetrics' },
+  { title: "Versões do site", href: "/variants", icon: FlaskConical, requiredPermission: 'canViewMetrics' },
   { title: "Configurações", href: "/settings", icon: Settings, requiredPermission: 'canAccessSettings' },
   { title: "Segurança", href: "/security", icon: Shield, requiredPermission: 'canAccessSettings' },
 ];

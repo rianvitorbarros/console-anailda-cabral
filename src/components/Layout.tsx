@@ -12,7 +12,7 @@ import {
   BarChart2, 
   MousePointerClick, 
   MonitorSmartphone, 
-  Megaphone, 
+  Megaphone, FlaskConical, 
   CreditCard,
   Settings,
   Shield,
@@ -69,6 +69,7 @@ const ALL_NAV_GROUPS: NavGroup[] = [
       { title: "Funil de conversão", href: "/funnel", icon: MousePointerClick, requiredPermission: 'canViewMetrics' },
       { title: "Sessões", href: "/sessions", icon: MonitorSmartphone, requiredPermission: 'canViewMetrics' },
       { title: "Campanhas", href: "/campaigns", icon: Megaphone, requiredPermission: 'canViewMetrics' },
+      { title: "Versões do site", href: "/variants", icon: FlaskConical, requiredPermission: 'canViewMetrics' },
     ],
   },
   {

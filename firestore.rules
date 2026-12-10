@@ -123,6 +123,19 @@ service cloud.firestore {
         allow read, write: if isAdmin();
       }
       
+      // Versões do site (A/B). O site lê só versões ativas, um documento por vez.
+      match /landingVariants/{variantId} {
+        allow get: if (projectId == 'anailda-book' && resource.data.status == 'active') || isAdmin();
+        allow list, create, update, delete: if isAdmin();
+      }
+
+      // Divisão de versões por link de campanha (sem dados sensíveis: só ids e pesos).
+      // Público para leitura porque o site precisa sortear a versão ao abrir /c/<slug>.
+      match /campaignRouting/{slug} {
+        allow get: if projectId == 'anailda-book';
+        allow list, create, update, delete: if isAdmin();
+      }
+
       // Campaigns (links rastreáveis /c/<slug>) — só o painel lê e escreve.
       // O site não precisa ler: o slug vem no próprio link.
       match /campaigns/{campaignId} {

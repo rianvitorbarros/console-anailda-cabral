@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
-  Megaphone, Plus, X, Loader2, Copy, Check, Edit2, ChevronDown, ChevronRight, AlertCircle, Info,
+  Megaphone, Plus, X, Loader2, Copy, Check, Edit2, ChevronDown, ChevronRight, AlertCircle, Info, Trash2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { formatCurrency } from "../lib/utils";
-import { Campaign, CampaignDestination, CampaignPlatform } from "../types";
+import { Campaign, CampaignDestination, CampaignPlatform, LandingVariant } from "../types";
+import { getVariants, ORIGINAL_VARIANT_ID } from "../services/variantService";
 import {
   PROJECT_ID, buildCampaignLink, createCampaign, getCampaigns, getSessionsAndOrdersSince, isValidSlug, toSlug, updateCampaign,
 } from "../services/campaignService";
@@ -105,6 +106,7 @@ function pct(part: number, total: number) {
 export function Campaigns() {
   const { user, loading: authLoading } = useAuth();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
+  const [variantOptions, setVariantOptions] = useState<LandingVariant[]>([]);
   const [sessions, setSessions] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
   const [period, setPeriod] = useState<Period>("30");
@@ -136,8 +138,13 @@ export function Campaigns() {
         since.setDate(since.getDate() - Number(period));
         since.setHours(0, 0, 0, 0);
       }
-      const [camps, data] = await Promise.all([getCampaigns(), getSessionsAndOrdersSince(since)]);
+      const [camps, data, variants] = await Promise.all([
+        getCampaigns(),
+        getSessionsAndOrdersSince(since),
+        getVariants().catch(() => [] as LandingVariant[]),
+      ]);
       setCampaigns(camps);
+      setVariantOptions(variants);
       setSessions(data.sessions);
       setOrders(data.orders);
     } catch (err: any) {
@@ -224,6 +231,7 @@ export function Campaigns() {
       status: "active",
       spend: 0,
       notes: "",
+      variants: [],
     });
     setIsNew(true);
     setSlugTouched(false);
@@ -231,7 +239,7 @@ export function Campaigns() {
   };
 
   const handleEdit = (c: Campaign) => {
-    setEditing({ ...c });
+    setEditing({ ...c, variants: (c.variants || []).map((v) => ({ ...v })) });
     setIsNew(false);
     setFormError("");
   };
@@ -266,6 +274,29 @@ export function Campaigns() {
       setSaving(false);
     }
   };
+
+  const updateSplit = (index: number, field: "id" | "weight", value: string) => {
+    setEditing((prev) => {
+      if (!prev) return prev;
+      const variants = [...(prev.variants || [])];
+      variants[index] = { ...variants[index], [field]: field === "weight" ? Number(value) : value };
+      return { ...prev, variants };
+    });
+  };
+  const addSplit = () => {
+    setEditing((prev) => {
+      if (!prev) return prev;
+      const variants = [...(prev.variants || [])];
+      const used = new Set(variants.map((v) => v.id));
+      const next = [ORIGINAL_VARIANT_ID, ...variantOptions.map((v) => v.id)].find((id) => !used.has(id)) || ORIGINAL_VARIANT_ID;
+      variants.push({ id: next, weight: 50 });
+      return { ...prev, variants };
+    });
+  };
+  const removeSplit = (index: number) => {
+    setEditing((prev) => (prev ? { ...prev, variants: (prev.variants || []).filter((_, i) => i !== index) } : prev));
+  };
+  const splitTotal = (editing?.variants || []).reduce((acc, v) => acc + (Number(v.weight) || 0), 0);
 
   const copy = async (text: string, key: string) => {
     try {
@@ -476,6 +507,56 @@ export function Campaigns() {
                   className="w-full px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700"
                   placeholder="Ex: público frio, criativo em vídeo, oferta de frete grátis"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-500 mb-1">Versões do site (teste A/B)</label>
+                <p className="text-xs text-slate-500 mb-2">
+                  Sem versões, o link abre o site padrão. Com mais de uma, cada visitante recebe uma delas pelo peso
+                  (ex: original 50 e agressiva 50) e sempre vê a mesma.
+                </p>
+                <div className="space-y-2">
+                  {(editing.variants || []).map((split, i) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <select
+                        value={split.id}
+                        onChange={(e) => updateSplit(i, "id", e.target.value)}
+                        className="flex-1 px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700"
+                      >
+                        <option value={ORIGINAL_VARIANT_ID}>Original (site sem alterações)</option>
+                        {variantOptions.map((v) => (
+                          <option key={v.id} value={v.id}>
+                            {v.name}{v.status !== "active" ? " (inativa)" : ""}
+                          </option>
+                        ))}
+                        {split.id !== ORIGINAL_VARIANT_ID && !variantOptions.some((v) => v.id === split.id) && (
+                          <option value={split.id}>{split.id} (não encontrada)</option>
+                        )}
+                      </select>
+                      <input
+                        type="number"
+                        min="0"
+                        value={split.weight}
+                        onChange={(e) => updateSplit(i, "weight", e.target.value)}
+                        className="w-20 px-3 py-2 text-sm border rounded-lg dark:bg-slate-800 dark:border-slate-700 tabular-nums"
+                        title="Peso"
+                      />
+                      <span className="w-12 text-xs text-slate-500 tabular-nums text-right">
+                        {splitTotal ? `${Math.round(((Number(split.weight) || 0) / splitTotal) * 100)}%` : "—"}
+                      </span>
+                      <button type="button" onClick={() => removeSplit(i)} className="p-2 text-slate-400 hover:text-rose-600" title="Remover">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                  <button type="button" onClick={addSplit} className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700">
+                    <Plus className="w-3 h-3" /> Adicionar versão
+                  </button>
+                  {(editing.variants || []).some((v) => v.id !== ORIGINAL_VARIANT_ID && variantOptions.find((o) => o.id === v.id)?.status !== "active") && (
+                    <p className="text-xs text-amber-700 dark:text-amber-400">
+                      Versões inativas ou não encontradas abrem o site padrão.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
 

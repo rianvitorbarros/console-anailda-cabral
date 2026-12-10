@@ -271,8 +271,43 @@ export interface Campaign {
   status: 'active' | 'paused' | 'archived';
   /** Valor total investido informado manualmente (R$). */
   spend?: number;
+  /** Divisão de versões do site para quem abre o link (teste A/B). Vazio = site padrão. */
+  variants?: CampaignVariantSplit[];
   notes?: string;
   createdAt?: any;
   updatedAt?: any;
   updatedBy?: string;
+}
+
+export interface CampaignVariantSplit {
+  /** id da versão ("original" = site sem alterações). */
+  id: string;
+  /** Peso relativo (ex: 50 e 50). */
+  weight: number;
+}
+
+export type HideableSection = 'combo' | 'impacto' | 'jornada' | 'sobre' | 'entregas' | 'contexto';
+
+/** Deve espelhar VariantConfig do site (src/services/variant.ts). */
+export interface VariantConfig {
+  hero?: { badge?: string; headline?: string; headlineHighlight?: string; subheadline?: string };
+  ctaText?: string;
+  urgency?: { enabled?: boolean; text?: string; endsAt?: string };
+  priceLabel?: string;
+  finalCta?: { eyebrow?: string; headline?: string; text?: string };
+  hiddenSections?: HideableSection[];
+  fastLoad?: boolean;
+}
+
+/** Versão do site. O id do documento é o usado em ?v=<id> e nas campanhas. */
+export interface LandingVariant {
+  id: string;
+  projectId: string;
+  name: string;
+  status: 'active' | 'inactive';
+  notes?: string;
+  config: VariantConfig;
+  createdAt?: any;
+  updatedAt?: any;
+  updatedBy?: string | null;
 }
