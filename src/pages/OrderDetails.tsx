@@ -29,6 +29,7 @@ import {
 } from "../services/ordersService";
 import { usePermissions } from "../hooks/usePermissions";
 import { OperationFeedbackDialog, OperationState } from "../components/OperationFeedbackDialog";
+import { OrderAttributionCard } from "../components/OrderAttributionCard";
 
 export function OrderDetails() {
   const { id } = useParams();
@@ -760,6 +761,8 @@ export function OrderDetails() {
               )}
             </div>
           </motion.div>
+
+          <OrderAttributionCard attribution={order.attribution} />
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}

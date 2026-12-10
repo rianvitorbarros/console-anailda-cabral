@@ -224,7 +224,35 @@ export interface Order {
     utmTerm?: string;
     referrer?: string;
   };
+  /** Origem do pedido, gravada pelo site no momento da compra. */
+  attribution?: OrderAttribution | null;
   internalNotes?: string;
   createdAt: any;
   updatedAt: any;
+}
+
+export interface AttributionTouch {
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
+  utmTerm?: string | null;
+  campaignSlug?: string | null;
+  variant?: string | null;
+  fbclid?: string | null;
+  gclid?: string | null;
+  ttclid?: string | null;
+  referrer?: string | null;
+  landingPage?: string | null;
+  at?: any; // Firestore Timestamp
+}
+
+export interface OrderAttribution {
+  sessionId?: string | null;
+  visitorId?: string | null;
+  firstTouch?: AttributionTouch | null;
+  lastTouch?: AttributionTouch | null;
+  fbc?: string | null;
+  fbp?: string | null;
+  userAgent?: string | null;
 }

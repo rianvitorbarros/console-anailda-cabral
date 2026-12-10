@@ -39,7 +39,9 @@ exports.trackAnalyticsEvent = functions.https.onRequest((req, res) => {
                 return;
             }
             const projectId = 'anailda-book';
-            const { eventName, sessionId, visitorId, device, browser, referrer, currentPath, metadata, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, timezone, language, screen, viewport } = payload;
+            const { eventName, sessionId, visitorId, device, browser, referrer, currentPath: rawCurrentPath, pagePath, metadata, utmSource, utmMedium, utmCampaign, utmContent, utmTerm, timezone, language, screen, viewport, campaignSlug, variant, fbclid, gclid } = payload;
+            // Versões antigas do site enviavam "pagePath" em vez de "currentPath".
+            const currentPath = rawCurrentPath || pagePath || null;
             // Localização aproximada
             let country = req.headers['x-appengine-country'] || req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'] || req.headers['cloudfront-viewer-country'];
             let region = req.headers['x-appengine-region'] || req.headers['x-vercel-ip-country-region'];
@@ -74,6 +76,10 @@ exports.trackAnalyticsEvent = functions.https.onRequest((req, res) => {
                 utmCampaign: utmCampaign || null,
                 utmContent: utmContent || null,
                 utmTerm: utmTerm || null,
+                campaignSlug: campaignSlug || null,
+                variant: variant || null,
+                fbclid: fbclid || null,
+                gclid: gclid || null,
                 timezone: timezone || null,
                 language: language || null,
                 screen: screen || null,
@@ -112,6 +118,10 @@ exports.trackAnalyticsEvent = functions.https.onRequest((req, res) => {
                     utmCampaign: utmCampaign || null,
                     utmContent: utmContent || null,
                     utmTerm: utmTerm || null,
+                    campaignSlug: campaignSlug || null,
+                    variant: variant || null,
+                    fbclid: fbclid || null,
+                    gclid: gclid || null,
                     timezone: timezone || null,
                     language: language || null,
                     location,

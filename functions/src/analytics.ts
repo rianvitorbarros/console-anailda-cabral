@@ -51,7 +51,8 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
       device,
       browser,
       referrer,
-      currentPath,
+      currentPath: rawCurrentPath,
+      pagePath,
       metadata,
       utmSource,
       utmMedium,
@@ -61,8 +62,15 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
       timezone,
       language,
       screen,
-      viewport
+      viewport,
+      campaignSlug,
+      variant,
+      fbclid,
+      gclid
     } = payload;
+
+    // Versões antigas do site enviavam "pagePath" em vez de "currentPath".
+    const currentPath = rawCurrentPath || pagePath || null;
 
     // Localização aproximada
     let country = req.headers['x-appengine-country'] || req.headers['x-vercel-ip-country'] || req.headers['cf-ipcountry'] || req.headers['cloudfront-viewer-country'];
@@ -103,6 +111,10 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
       utmCampaign: utmCampaign || null,
       utmContent: utmContent || null,
       utmTerm: utmTerm || null,
+      campaignSlug: campaignSlug || null,
+      variant: variant || null,
+      fbclid: fbclid || null,
+      gclid: gclid || null,
       timezone: timezone || null,
       language: language || null,
       screen: screen || null,
@@ -144,6 +156,10 @@ export const trackAnalyticsEvent = functions.https.onRequest((req, res) => {
         utmCampaign: utmCampaign || null,
         utmContent: utmContent || null,
         utmTerm: utmTerm || null,
+        campaignSlug: campaignSlug || null,
+        variant: variant || null,
+        fbclid: fbclid || null,
+        gclid: gclid || null,
         timezone: timezone || null,
         language: language || null,
         location,
